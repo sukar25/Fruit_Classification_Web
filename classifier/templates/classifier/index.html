@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Fruits IA</title>
+</head>
+
+<body>
+
+    <h1>Classification des fruits par IA</h1>
+
+    <form id="fruitForm">
+
+        {% csrf_token %}
+
+        <input type="file"
+               id="image"
+               name="image"
+               accept=".jpg,.jpeg,.png"
+               required>
+
+        <button type="submit">
+            Classifier le fruit
+        </button>
+
+    </form>
+
+    <img id="preview"
+         width="200"
+         hidden
+         alt="Aperçu">
+
+    <h2 id="resultat"></h2>
+
+  <script>
+
+const form = document.getElementById("fruitForm");
+
+form.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    try {
+
+        const response = await fetch("/api/predict/", {
+            method: "POST",
+            body: new FormData(form)
+        });
+
+        const data = await response.json();
+
+        afficherResultat(response, data);
+
+    } catch (error) {
+
+        document.getElementById("resultat").textContent =
+            "Erreur de communication avec le serveur.";
+    }
+
+});
+
+
+
+
+function afficherResultat(response, data) {
+
+    document.getElementById("resultat").textContent =
+        response.ok
+        ? `Fruit : ${data.fruit} — Classe : ${data.classe}`
+        : `Erreur HTTP ${response.status}`;
+}
+
+
+const input = document.getElementById("image");
+const preview = document.getElementById("preview");
+
+input.addEventListener("change", () => {
+
+    if (!input.files.length) {
+        preview.hidden = true;
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = e => {
+
+        preview.src = e.target.result;
+        preview.hidden = false;
+
+    };
+
+    reader.readAsDataURL(input.files[0]);
+
+});
+
+
+</script>
+
+</body>
+
+</html>
